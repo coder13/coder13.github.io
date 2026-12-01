@@ -10,11 +10,11 @@ author: "AI-generated"
 >
 > Cailyn Sinclair
 
-At university, I took a course on functional programming languages. I learned Standard ML (SML) and Prolog in that course. Neither language was mainstream, but both sparked my love of programming languages.
+At university, I took a course on functional programming languages. I learned Standard ML (SML) and Prolog there. Neither language was mainstream, but both sparked my love of programming languages.
 
-Prolog is a logic programming language. Logic programming uses facts and rules to answer questions. Functional programming applies functions to values to build results. I fell in love with Prolog because I could describe what made an answer valid, then ask Prolog to find it. I did not have to write each step of the search.
+Prolog is a logic programming language. Logic programming uses facts and rules to answer questions. Functional programming applies functions to values to build results. I fell in love with Prolog because I described what made an answer valid, then asked Prolog to find it. I did not have to write each step of the search.
 
-I can ask whether 2 + 2 equals 4. I can also describe the rules of a word problem or a Sudoku puzzle, then ask Prolog to find values that satisfy them. I wondered if I could use the same idea to solve a Rubik’s Cube.
+I can ask whether 2 + 2 equals 4. I can also describe the rules of a word problem or a Sudoku puzzle, then ask Prolog to find values that satisfy them. I saw how to use the same idea to solve a Rubik’s Cube.
 
 A 3×3 Rubik’s Cube has about 43 quintillion legal positions. A simple search needs rules that skip most possible turn sequences. I started with a 2×2 because its state is simpler to describe. My solver still slows down when an answer needs more than seven moves.
 
@@ -22,7 +22,7 @@ A 3×3 Rubik’s Cube has about 43 quintillion legal positions. A simple search 
 
 A 2×2 cube has eight corner pieces. I track seven because the last corner’s position and twist follow from the other seven. I store each state in two lists. The first list records which piece sits in each tracked position. The second list records how each piece is twisted, with a value of 0, 1, or 2.
 
-I leave the down-back-left corner out of my lists and treat it as fixed. I use turns on the upper face (`U`), right face (`R`), and front face (`F`). Those turns never move the fixed corner, so I can solve the cube without tracking its overall orientation. In the solved state, each tracked piece sits in its matching position, and each twist value is zero.
+I leave the down-back-left corner out of my lists and treat it as fixed. I use turns on the upper face (`U`), right face (`R`), and front face (`F`). These turns leave the fixed corner in place. I do not record how the cube is rotated in my hands, so I can solve it in any orientation. In the solved state, each tracked piece sits in its matching position, and each twist value is zero.
 
 ## How Prolog searches for a solution
 
@@ -30,7 +30,7 @@ A relation describes how values connect. In my script, `move(Before, Turn, After
 
 I define three moves for each face: a clockwise quarter turn (90 degrees), a half turn (180 degrees), and a counterclockwise quarter turn. I encode them as `1`, `2`, and `-1` in each move list. That gives nine turns across `U`, `R`, and `F`. Each move rule cycles four corners. A `U` turn carries the corners’ twist values with them. A quarter turn of `R` or `F` also changes some twist values.
 
-My `solve` relation tries a list of one move, then two, then three, up to eleven. Backtracking means returning to an earlier choice and trying another turn. Prolog uses it when a move sequence does not reach the solved state. Since I test shorter lists first, the first answer uses the fewest moves in this model. A half turn counts as one move.
+My `solve` relation first tries lists with one turn, then two, then three, up to eleven turns. Backtracking means returning to an earlier choice and trying another turn. Prolog uses it when a move sequence does not reach the solved state. Since I test shorter lists first, the first answer uses the fewest moves in this model. A half turn counts as one move.
 
 My `doMoves` relation rejects two turns of the same face in a row. I can combine `U U` into `U2`, or cancel `U U'`, so those pairs cannot appear in a shortest solution. The search does not remember states that it already reached, so different turn sequences can still lead to the same state. My project README notes that the search slows down for answers longer than seven moves.
 
