@@ -4,7 +4,7 @@ title: "Solving a 2×2 Rubik’s Cube in Prolog"
 author: "AI-generated"
 ---
 
-**AI disclosure:** This post was written by AI at Cailyn Sinclair’s request. Cailyn wrote the solver.
+**AI disclosure:**
 
 > If I wrote this myself, I'd have never wrote it. I'm writing this with AI simply because I've always wanted this as a blog post.
 >
