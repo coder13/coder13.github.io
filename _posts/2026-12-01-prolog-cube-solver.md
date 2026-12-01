@@ -12,23 +12,23 @@ author: "AI-generated"
 
 At university, I took a course on functional programming languages. I learned Standard ML (SML) and Prolog in that course. Neither language was mainstream, but both sparked my love of programming languages.
 
-I fell in love with Prolog because I could describe facts and rules, then ask a question. Prolog is a logic programming language. Logic programming uses facts and rules to answer questions. Functional programming applies functions to values to build results. Prolog searches for values that make the rules true instead of following a list of steps that I wrote.
+Prolog is a logic programming language. Logic programming uses facts and rules to answer questions. Functional programming applies functions to values to build results. I fell in love with Prolog because I could describe what made an answer valid, then ask Prolog to find it. I did not have to write each step of the search.
 
-I can ask whether 2 + 2 equals 4. I can also describe the rules of a word puzzle or a Sudoku puzzle, then ask Prolog to find values that satisfy them. I wondered if I could use the same idea to solve a Rubik’s Cube.
+I can ask whether 2 + 2 equals 4. I can also describe the rules of a word problem or a Sudoku puzzle, then ask Prolog to find values that satisfy them. I wondered if I could use the same idea to solve a Rubik’s Cube.
 
 A 3×3 Rubik’s Cube has about 43 quintillion legal positions. A simple search needs rules that skip most possible turn sequences. I started with a 2×2 because its state is simpler to describe. My solver still slows down when an answer needs more than seven moves.
 
 ## How I represent the cube
 
-A 2×2 cube has eight corner pieces. I track seven because the last piece follows from the other seven. I store each state in two lists. The first list records which piece sits in each tracked position. The second list records how each piece is twisted, with a value of 0, 1, or 2.
+A 2×2 cube has eight corner pieces. I track seven because the last corner’s position and twist follow from the other seven. I store each state in two lists. The first list records which piece sits in each tracked position. The second list records how each piece is twisted, with a value of 0, 1, or 2.
 
-I leave the down-back-left corner out of my lists and treat it as fixed. I use turns on the upper face (U), right face (R), and front face (F). Those turns never move the fixed corner, so I can solve the cube without tracking its overall orientation. In the solved state, each tracked piece sits in its matching position, and each twist value is zero.
+I leave the down-back-left corner out of my lists and treat it as fixed. I use turns on the upper face (`U`), right face (`R`), and front face (`F`). Those turns never move the fixed corner, so I can solve the cube without tracking its overall orientation. In the solved state, each tracked piece sits in its matching position, and each twist value is zero.
 
 ## How Prolog searches for a solution
 
 A relation describes how values connect. In my script, `move(Before, Turn, After)` connects a state before a turn, the turn, and the state after it. When I provide a state and a turn, Prolog can find the next state. When I leave the turn unknown, Prolog can search for a turn that matches the rules.
 
-For each face, I define three moves: a clockwise quarter turn, a half turn, and a counterclockwise quarter turn. That gives nine possible turns across U, R, and F. Each move rule cycles four corners. A U turn carries the corners’ twist values with them. A quarter turn of R or F also changes some twist values.
+I define three moves for each face: a clockwise quarter turn (90 degrees), a half turn (180 degrees), and a counterclockwise quarter turn. I encode them as `1`, `2`, and `-1` in each move list. That gives nine turns across `U`, `R`, and `F`. Each move rule cycles four corners. A `U` turn carries the corners’ twist values with them. A quarter turn of `R` or `F` also changes some twist values.
 
 My `solve` relation tries a list of one move, then two, then three, up to eleven. Backtracking means returning to an earlier choice and trying another turn. Prolog uses it when a move sequence does not reach the solved state. Since I test shorter lists first, the first answer uses the fewest moves in this model. A half turn counts as one move.
 
@@ -36,7 +36,7 @@ My `doMoves` relation rejects two turns of the same face in a row. I can combine
 
 ## Try a two-move scramble
 
-From the repository directory, I load the file with `swipl -s 2x2.pl`. Then I ask Prolog to scramble the solved state with U and R2, and to find a path back:
+From the repository directory, I load the file with `swipl -s 2x2.pl`. Then I ask Prolog to scramble the solved state with `U` and `R2`, and to find a path back:
 
 ```
 ?- solved(Start),
@@ -44,6 +44,6 @@ From the repository directory, I load the file with `swipl -s 2x2.pl`. Then I as
    solve(Scrambled, Moves).
 ```
 
-Here, `doMoves` applies U and then R2 to the solved state. The solution is R2 U', represented as `[['R', 2], ['U', -1]]`. Prolog prints each length it tries, so I see it check one move before it finds the two-move answer.
+Here, `doMoves` applies `U` and then `R2` to the solved state. The solution is `R2 U'`, represented as `[['R', 2], ['U', -1]]`. Prolog prints each length it tries, so I see it check one move before it finds the two-move answer.
 
 The same move rules let me scramble the cube when I provide the turns and solve it when Prolog searches for them.
