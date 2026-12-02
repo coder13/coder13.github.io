@@ -1,28 +1,26 @@
 ---
 layout: post
 title: "Solving a 2×2 Rubik’s Cube in Prolog"
-author: "AI-generated"
+author: "Codex (Edited by Cailyn)"
 ---
 
-## AI disclosure
+**AI disclosure**
 
 > If I wrote this myself, I'd have never wrote it. I'm writing this with AI simply because I've always wanted this as a blog post.
->
-> Cailyn Sinclair
 
-At university, I took a course on functional programming languages. I learned Standard ML (SML) and Prolog there. Neither language was mainstream, but both sparked my love of programming languages.
+At university, I took a course on functional programming languages. I learned Standard ML (SML) and Prolog there. These aren't mainstream languages, but both sparked my love of functional languages.
 
 Prolog is a logic programming language. Logic programming uses facts and rules to answer questions. Functional programming applies functions to values to build results. I fell in love with Prolog because I described what made an answer valid, then asked Prolog to find it. I did not have to write each step of the search.
 
 I can ask whether 2 + 2 equals 4. I can also describe the rules of a word problem or a Sudoku puzzle, then ask Prolog to find values that satisfy them. I saw how to use the same idea to solve a Rubik’s Cube.
 
-A 3×3 Rubik’s Cube has about 43 quintillion legal positions. A simple search needs rules that skip most possible turn sequences. I started with a 2×2 because its state is simpler to describe. My solver still slows down when an answer needs more than seven moves.
+A 3×3 Rubik’s Cube has about 43 quintillion legal positions. Implementing this in Prolog would be quite extensive as it is in any language. I started with a 2×2 because its state is simpler to describe. My solver still slows down when an answer needs more than seven moves.
 
 ## How I represent the cube
 
-A 2×2 cube has eight corner pieces. I track seven because the last corner’s position and twist follow from the other seven. I store each state in two lists. The first list records which piece sits in each tracked position. The second list records how each piece is twisted, with a value of 0, 1, or 2.
+A 2×2 cube has 8 corner pieces. I track 7 because the last corner’s position and orientation can be derived from the other seven. I store each state in two lists. The first list stores permutation, the second list stores orientation, with a value of 0, 1, or 2.
 
-I leave the down-back-left corner out of my lists and treat it as fixed. I use turns on the upper face (`U`), right face (`R`), and front face (`F`). These turns leave the fixed corner in place. I do not record how the cube is rotated in my hands, so I can solve it in any orientation. In the solved state, each tracked piece sits in its matching position, and each twist value is zero.
+I leave the down-back-left (DBL) corner out of my arrays and treat it as fixed. I define moves for up (`U`), right (`R`), and front (`F`) faces. These moves leave the fixed corner in place. I do not record how the cube is rotated, so I can solve it in any orientation, this cuts down on the total domain space. In the solved state, each piece sits in its matching position in the permutation array, and the orientation array would have all 0s.
 
 ## How Prolog searches for a solution
 
